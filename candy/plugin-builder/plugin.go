@@ -26,7 +26,8 @@ func NewProvider() pb.ProviderServer { return &provider{} }
 // NewMeta advertises the kind's capability (Class "kind", word "builder") + its
 // self-contained CUE schema (via sdk.NewMeta → BuildCapabilities).
 func NewMeta() pb.PluginMetaServer {
-	return sdk.NewMeta([]sdk.ProvidedCapability{{Class: "kind", Word: "builder", InputDef: "#BuilderInput"}},
+	return sdk.NewMeta(
+		[]sdk.ProvidedCapability{{Class: "kind", Word: "builder", InputDef: "#BuilderInput"}},
 		schemaFS)
 }
 
