@@ -10,8 +10,9 @@ Canonical files:
 
 - `candy/plugin-builder/charly.yml` — the `plugin-builder:` candy entity
   (`plugin:` block, `plan:` check).
-- `candy/plugin-builder/plugin.go` — the kind provider (`Invoke(OpLoad)` decode
-  → canonical JSON) and `NewProvider()`/`NewMeta()`.
+- `candy/plugin-builder/plugin.go` — the kind server (`NewServer()` answering
+  `describe` and the `resolve` row, decoding the body into `spec.Builder`) and
+  `NewMeta()`/`CLIMain`.
 - `candy/plugin-builder/schema/builder.cue` — the self-contained
   `#BuilderInput`.
 - `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
@@ -22,8 +23,8 @@ Canonical files:
 - `/charly-image:image` — box/builder configuration, the `builder:` vocabulary,
   and the box dependency graph. Load before changing the kind's decoded fields.
 - `/charly-internals:plugin` — the plugin authoring reference: the `plugin:`
-  block, the `kind` provider class, the per-plugin CUE-schema contract. Load
-  before touching the provider or schema.
+  block, the `kind` role, the per-plugin CUE-schema contract. Load before
+  touching the server or schema.
 - `/charly-internals:git-workflow` — before any git/PR action.
 
 ## Build / validate / test

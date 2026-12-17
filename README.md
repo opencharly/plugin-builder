@@ -3,10 +3,11 @@
 The `builder` kind for OpenCharly — the multi-stage builder vocabulary
 (`pixi` / `npm` / `cargo` / `aur` / `bootstrap`) as a plugin kind.
 
-The provider dispatches via the `pb` `Invoke(OpLoad)` envelope: it decodes the
-authored `builder:` entity into its core spec type and re-marshals it as
-canonical JSON. It serves itself in both placements (compiled-in or
-out-of-process) — no kit contract is needed because kinds are `pb`-shape.
+The plugin serves the `builder` kind over the one Charly method table:
+`NewServer()` answers `describe` and the `resolve` row, decoding the authored
+`builder:` entity into the contract's `spec.Builder` and returning
+`#ResolveOutput{value, digest}`. It serves itself in both placements
+(compiled-in or out-of-process).
 
 ## What it provides
 
@@ -19,7 +20,7 @@ The authored body is validated at runtime against the self-contained
 
 ## How to use it
 
-Compose the plugin candy in a box's `candy:` list:
+Compose the plugin candy in a box's `require:` list:
 
 ```yaml
 - '@github.com/opencharly/plugin-builder/candy/plugin-builder:<tag>'
@@ -39,9 +40,10 @@ my-builder:
 
 ## Layout
 
-- `candy/plugin-builder/` — the plugin module: `plugin.go` (the kind provider +
-  `NewProvider()`/`NewMeta()`), `schema/builder.cue` (the self-contained
-  `#BuilderInput`), `params/cue_types_gen.go`, `cmd/serve/main.go`.
+- `candy/plugin-builder/` — the plugin module: `plugin.go` (`NewServer()` answering
+  `describe` and the `resolve` row, `NewMeta()`, `CLIMain`), `schema/builder.cue`
+  (the self-contained `#BuilderInput`), `params/cue_types_gen.go`,
+  `cmd/serve/main.go`.
 - `candy/plugin-builder/charly.yml` — the `plugin-builder:` candy entity.
 - `charly.yml` — the root project manifest (`discover: candy`).
 - `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
