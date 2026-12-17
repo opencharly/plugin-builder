@@ -31,7 +31,12 @@ func resolveRow(t *testing.T, key string, body any) (spec.ResolveOutput, error) 
 }
 
 func TestResolveRowCanonicalisesTheEntity(t *testing.T) {
-	ro, err := resolveRow(t, "kind:builder", map[string]any{"kind": "pixi", "manager": "pixi"})
+	ro, err := resolveRow(t, "kind:builder", map[string]any{
+		"kind":              "layer",
+		"detect_file":       []string{"package.json"},
+		"install_command":   map[string]string{"npm": "npm ci"},
+		"path_contribution": []string{"node_modules/.bin"},
+	})
 	if err != nil {
 		t.Fatalf("resolve: %v", err)
 	}
@@ -46,8 +51,17 @@ func TestResolveRowCanonicalisesTheEntity(t *testing.T) {
 	if err := json.Unmarshal(raw, &got); err != nil {
 		t.Fatalf("decode resolved value as spec.Builder: %v", err)
 	}
-	if got.Kind == "" && len(raw) == 0 {
-		t.Errorf("resolved value is empty: %s", raw)
+	if got.Kind != "layer" {
+		t.Errorf("Kind = %q, want layer", got.Kind)
+	}
+	if len(got.DetectFiles) != 1 || got.DetectFiles[0] != "package.json" {
+		t.Errorf("DetectFiles = %v, want [package.json]", got.DetectFiles)
+	}
+	if got.InstallCommands["npm"] != "npm ci" {
+		t.Errorf("InstallCommands[npm] = %q, want npm ci", got.InstallCommands["npm"])
+	}
+	if len(got.PathContributions) != 1 || got.PathContributions[0] != "node_modules/.bin" {
+		t.Errorf("PathContributions = %v, want [node_modules/.bin]", got.PathContributions)
 	}
 }
 
