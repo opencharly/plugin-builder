@@ -1,59 +1,50 @@
 # plugin-builder
 
-The `builder` kind for OpenCharly — the multi-stage builder vocabulary
-(`pixi` / `npm` / `cargo` / `aur` / `bootstrap`) as a plugin kind.
-
-The plugin serves the `builder` kind over the one Charly method table:
-`NewServer()` answers `describe` and the `resolve` row, decoding the authored
-`builder:` entity into the contract's `spec.Builder` and returning
-`#ResolveOutput{value, digest}`. It serves itself in both placements
-(compiled-in or out-of-process).
+The kind `builder`: what fills a root filesystem, or builds the packages of a package manager for a box.
 
 ## What it provides
 
-| Capability | Surface |
-|---|---|
-| `kind:builder` | the `builder:` kind entity — a builder definition with its detect rules, cache mounts, phases, install command, and artifacts |
+- `kind:builder` — one of two things: the command that fills a root filesystem, or, for each package manager,
+  the box its packages are built in.
 
-The authored body is validated at runtime against the self-contained
-`#BuilderInput` (`schema/builder.cue`), spliced by the host.
+## Use it
 
-## How to use it
-
-Compose the plugin candy in a box's `require:` list:
+The kind is built into charly, so a repository's `charly.yml` names it directly.
 
 ```yaml
-- '@github.com/opencharly/plugin-builder/candy/plugin-builder:<tag>'
-```
-
-Then author a `builder:` entity in a project:
-
-```yaml
-my-builder:
+pacstrap:
   builder:
-    kind: layer
-    detect_file: package.json
-    install_command:
-      npm: npm ci
-    path_contribution: [node_modules/.bin]
+    description: Fills an Arch Linux root filesystem.
+    bootstrap:
+      command: pacstrap -c -G -M /rootfs base
+
+arch-build-box:
+  from: arch-image
+  description: The box that packages are built in.
+
+python-env:
+  builder:
+    description: Builds the packages that pixi installs.
+    manager:
+      pixi: arch-build-box
 ```
 
-## Layout
+- `description` is required, and exactly one of `bootstrap` and `manager`.
+- `bootstrap` has a `command`, which fills `/rootfs`. `box`, optional, names the box the command runs in;
+  without it, the command runs on the machine that builds. A `source` starts from it with
+  `bootstrap: {builder: pacstrap}`.
+- `manager` has one entry per package manager: its word, and the box. A project with more than one builder
+  for a manager chooses in the box, with `build_with: {pixi: python-env}`.
 
-- `candy/plugin-builder/` — the plugin module: `plugin.go` (`NewServer()` answering
-  `describe` and the `resolve` row, `NewMeta()`, `CLIMain`), `schema/builder.cue`
-  (the self-contained `#BuilderInput`), `params/cue_types_gen.go`,
-  `cmd/serve/main.go`.
-- `candy/plugin-builder/charly.yml` — the `plugin-builder:` candy entity.
-- `charly.yml` — the root project manifest (`discover: candy`).
-- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
+`arch-image` is a `source` of the repository. Run `charly box validate` in the repository's root to check the
+entry.
 
-## Related
+Full reference: https://opencharly.ai/reference/plugin/github-com-opencharly-plugin-builder/plugin-builder/
 
-- Owning skill: `/charly-image:image` — box/builder configuration and the box
-  dependency graph. This candy carries no `skill:` entity of its own; the gap is
-  tracked in
-  [opencharly/opencharly#291](https://github.com/opencharly/opencharly/issues/291).
-- `/charly-internals:plugin` — the plugin/provider model, including the `kind`
-  provider class.
-- [`opencharly/charly`](https://github.com/opencharly/charly) — the charly CLI.
+## OpenCharly
+
+**The hive coding tool for you and your agents.**
+
+- Documentation: https://opencharly.ai
+- Development happens in the [opencharly/opencharly](https://github.com/opencharly/opencharly) umbrella: its README is the development setup, its `AGENTS.md` is the rulebook.
+- Issues: file them in this repository, through the org issue form.
